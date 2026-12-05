@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Platform, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+// react-native's SafeAreaView only pads on iOS; this one also handles Android's edge-to-edge bars
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { WebView } from 'react-native-webview';
@@ -10,6 +12,14 @@ import { WebView } from 'react-native-webview';
 const GAME_URL = 'https://stavares843.github.io/rock-paper-scissors-ai/';
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Game />
+    </SafeAreaProvider>
+  );
+}
+
+function Game() {
   useKeepAwake();
   const [failed, setFailed] = useState(false);
   const [key, setKey] = useState(0);
