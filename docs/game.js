@@ -45,6 +45,12 @@ async function startCamera() {
     requestAnimationFrame(track);
   } catch (err) {
     console.error(err);
+    // Release the camera if it started but hand tracking didn't
+    if (video.srcObject) {
+      for (const track of video.srcObject.getTracks()) track.stop();
+      video.srcObject = null;
+    }
+    landmarker = null;
     $('camBtn').disabled = false;
     $('camBtn').textContent = 'Try again';
     $('camMsg').querySelector('p').textContent =
@@ -56,15 +62,22 @@ async function startCamera() {
 
 let lastVideoTime = -1;
 function track() {
-  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-    lastVideoTime = video.currentTime;
-    const res = landmarker.detectForVideo(video, performance.now());
-    const hand = res.landmarks && res.landmarks[0];
-    currentGesture = hand ? classifyGesture(hand) : null;
-    draw(hand);
-    $('seen').textContent = hand ? (currentGesture ? `${EMOJI[currentGesture]} ${NAME[currentGesture]}` : 'Hand found, gesture unclear') : 'No hand in view';
+  try {
+    if (landmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime;
+      const res = landmarker.detectForVideo(video, performance.now());
+      const hand = res.landmarks && res.landmarks[0];
+      currentGesture = hand ? classifyGesture(hand) : null;
+      draw(hand);
+      $('seen').textContent = hand ? (currentGesture ? `${EMOJI[currentGesture]} ${NAME[currentGesture]}` : 'Hand found, gesture unclear') : 'No hand in view';
+    }
+  } catch (err) {
+    // One bad frame (for example a lost GPU context) shouldn't stop tracking
+    console.error(err);
+    currentGesture = null;
+  } finally {
+    requestAnimationFrame(track);
   }
-  requestAnimationFrame(track);
 }
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
@@ -193,15 +206,20 @@ function renderHistory() {
 
 $('camBtn').addEventListener('click', startCamera);
 $('playBtn').addEventListener('click', cameraRound);
-for (const b of document.querySelectorAll('.move-btn')) b.addEventListener('click', () => buttonRound(b.dataset.move));
+for (const b of document.querySelectorAll('.move-btn')) {
+  b.addEventListener('click', () => {
+    buttonRound(b.dataset.move);
+    b.blur(); // so Space starts a camera round instead of pressing this button again
+  });
+}
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('button') && e.code === 'Space') return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; // holding a key would play dozens of rounds
   if (e.code === 'Space') {
     e.preventDefault();
     cameraRound();
   }
   const key = { r: 'rock', p: 'paper', s: 'scissors' }[e.key.toLowerCase()];
-  if (key && !e.metaKey && !e.ctrlKey) buttonRound(key);
+  if (key) buttonRound(key);
 });
 if (!navigator.mediaDevices?.getUserMedia) {
   $('camMsg').querySelector('p').textContent = 'This browser has no camera access. Play with the buttons below.';
