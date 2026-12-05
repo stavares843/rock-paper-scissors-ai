@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "rps-rps-ai",
+    "name": "RPS vs AI",
     "slug": "rps-rps-ai",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -14,7 +14,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.rpsrpsai"
+      "bundleIdentifier": "com.anonymous.rpsrpsai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "The camera reads your hand so you can play rock, paper or scissors. The video stays on your device."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +25,10 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.rpsrpsai"
+      "package": "com.anonymous.rpsrpsai",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
