@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors vs AI</title>
+<meta name="description" content="Play rock paper scissors with your hand in front of the camera, against an AI that learns your patterns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Rock Paper Scissors <span>vs AI</span></h1>
+  <p>Show your hand to the camera. The AI picks its move before it sees yours, using your past moves to guess what you'll play.</p>
+</header>
+
+<main class="board">
+  <section class="side you">
+    <div class="label">You</div>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="cam-msg" id="camMsg">
+        <p>Use your camera to play with your hand. The video stays on your device.</p>
+        <button id="camBtn" class="btn">Turn on camera</button>
+      </div>
+      <div class="seen" id="seen" hidden></div>
+    </div>
+    <div class="manual">
+      <span>Or play without the camera:</span>
+      <button class="move-btn" data-move="rock" title="Rock (R)">✊ Rock</button>
+      <button class="move-btn" data-move="paper" title="Paper (P)">✋ Paper</button>
+      <button class="move-btn" data-move="scissors" title="Scissors (S)">✌️ Scissors</button>
+    </div>
+  </section>
+
+  <section class="middle">
+    <div class="score" aria-live="polite">
+      <div><b id="sWin">0</b><span>You</span></div>
+      <div><b id="sDraw">0</b><span>Draws</span></div>
+      <div><b id="sLoss">0</b><span>AI</span></div>
+    </div>
+    <div class="call" id="call">Ready?</div>
+    <button id="playBtn" class="btn big" disabled>Play a round <kbd>Space</kbd></button>
+    <p class="hint" id="hint">Turn on the camera, or use the buttons below the camera.</p>
+  </section>
+
+  <section class="side ai">
+    <div class="label">AI</div>
+    <div class="ai-hand" id="aiHand">?</div>
+    <div class="thought" id="thought">The AI has no data on you yet, so its first moves are random.</div>
+  </section>
+</main>
+
+<section class="history">
+  <h2>Last rounds</h2>
+  <ol id="history"><li class="empty">No rounds yet.</li></ol>
+  <p class="stat" id="stat"></p>
+</section>
+
+<footer class="foot">
+  <span>Hand tracking by <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker">MediaPipe Hand Landmarker</a>, running in your browser.</span>
+  <a href="https://github.com/stavares843/rock-paper-scissors-ai">Source on GitHub</a>
+</footer>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
